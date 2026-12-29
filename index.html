@@ -14,6 +14,74 @@
       html {
         font-size: 18px; /* Default base size, will be adjustable */
       }
+
+      /* Animaciones del saludo de Año Nuevo */
+      @keyframes ny-backdrop-in {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+
+      @keyframes ny-card-pop {
+        0% {
+          opacity: 0;
+          transform: scale(0.65) translateY(28px) rotate(-1.5deg);
+        }
+        60% {
+          opacity: 1;
+          transform: scale(1.04) translateY(-4px) rotate(0.5deg);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1) translateY(0) rotate(0deg);
+        }
+      }
+
+      @keyframes ny-shimmer {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+      }
+
+      @keyframes ny-float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-6px); }
+      }
+
+      @keyframes ny-pulse-glow {
+        0%, 100% { box-shadow: 0 0 24px rgba(251, 191, 36, 0.35), 0 20px 60px rgba(0, 0, 0, 0.55); }
+        50% { box-shadow: 0 0 46px rgba(251, 191, 36, 0.65), 0 20px 60px rgba(0, 0, 0, 0.55); }
+      }
+
+      .ny-backdrop-in {
+        animation: ny-backdrop-in 0.35s ease-out forwards;
+      }
+
+      .ny-card-pop {
+        animation: ny-card-pop 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards, ny-pulse-glow 3s ease-in-out 0.65s infinite;
+      }
+
+      .ny-gold-text {
+        background: linear-gradient(120deg, #fef3c7 0%, #fbbf24 28%, #f59e0b 50%, #fef08a 72%, #fbbf24 100%);
+        background-size: 220% 220%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        animation: ny-shimmer 4s ease-in-out infinite;
+        filter: drop-shadow(0 6px 20px rgba(251, 191, 36, 0.4));
+      }
+
+      .ny-float {
+        animation: ny-float 3.2s ease-in-out infinite;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .ny-backdrop-in,
+        .ny-card-pop,
+        .ny-gold-text,
+        .ny-float {
+          animation: none !important;
+        }
+      }
     </style>
 </head>
 <body class="bg-[#182260]">

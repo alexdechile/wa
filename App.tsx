@@ -5,6 +5,7 @@ import { ContactButton } from './components/ContactButton';
 import { FontSizeControl } from './components/FontSizeControl';
 import { TimeIndicator } from './components/TimeIndicator';
 import { SwipeTutorial } from './components/SwipeTutorial';
+import { NewYearGreeting, isNewYearSeason, shouldForceGreeting } from './components/NewYearGreeting';
 import { StoreIcon, ChatIcon, CartIcon, EmailIcon, MaterialsIcon } from './components/icons';
 import { ComerzaLogo } from './components/ComerzaLogo';
 import type { ContactButtonType, TargetLine, TrackEntry } from './types';
@@ -42,6 +43,32 @@ const App: React.FC = () => {
   const { increaseFontSize, decreaseFontSize } = useFontSize();
   const [contactsToday, setContactsToday] = useState<number>(0);
   const [showTutorial, setShowTutorial] = useState(false);
+  const [showNewYearGreeting, setShowNewYearGreeting] = useState(false);
+  const newYearAvailable = isNewYearSeason() || shouldForceGreeting();
+
+  useEffect(() => {
+    if (shouldForceGreeting()) {
+      setShowNewYearGreeting(true);
+      return;
+    }
+    if (!isNewYearSeason()) return;
+    try {
+      if (sessionStorage.getItem('comerzaNewYear2027Seen') !== '1') {
+        setShowNewYearGreeting(true);
+      }
+    } catch {
+      setShowNewYearGreeting(true);
+    }
+  }, []);
+
+  const handleCloseNewYearGreeting = useCallback(() => {
+    setShowNewYearGreeting(false);
+    try {
+      sessionStorage.setItem('comerzaNewYear2027Seen', '1');
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
 
   // Refs for swipe gesture
   const touchStartX = useRef(0);
@@ -145,6 +172,7 @@ const App: React.FC = () => {
       onTouchMove={handleTouchMove}
     >
       {showTutorial && <SwipeTutorial onClose={() => setShowTutorial(false)} />}
+      {showNewYearGreeting && <NewYearGreeting onClose={handleCloseNewYearGreeting} />}
       
       <header className="flex justify-between items-center w-full max-w-2xl mx-auto mb-8">
         <ComerzaLogo />
@@ -197,10 +225,19 @@ const App: React.FC = () => {
         </div>
       </main>
       
-      <footer className="w-full max-w-2xl mx-auto text-center py-4 mt-8">
+      <footer className="w-full max-w-2xl mx-auto text-center py-4 mt-8 flex flex-col items-center gap-3">
         <p className="text-lg sm:text-xl font-medium bg-white/10 rounded-full px-4 py-2 inline-block">
           Contactos atendidos hoy: {contactsToday}
         </p>
+        {newYearAvailable && (
+          <button
+            type="button"
+            onClick={() => setShowNewYearGreeting(true)}
+            className="text-sm font-semibold text-amber-200 hover:text-amber-100 bg-amber-400/15 hover:bg-amber-400/25 border border-amber-300/35 rounded-full px-4 py-1.5 transition focus:outline-none focus:ring-2 focus:ring-amber-300"
+          >
+            ✨ Ver saludo 2027
+          </button>
+        )}
       </footer>
     </div>
   );
