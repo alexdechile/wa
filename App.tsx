@@ -41,7 +41,6 @@ const waLink = (phone: string, text: string) => `https://wa.me/${phone}?text=${t
 const App: React.FC = () => {
   const { isHumanHours, isLunchBreak, statusMessage, scheduleMessage, isLoading } = useChileanTime();
   const { increaseFontSize, decreaseFontSize } = useFontSize();
-  const [contactsToday, setContactsToday] = useState<number>(0);
   const [showTutorial, setShowTutorial] = useState(false);
   const [showNewYearGreeting, setShowNewYearGreeting] = useState(false);
   const newYearAvailable = isNewYearSeason() || shouldForceGreeting();
@@ -76,35 +75,8 @@ const App: React.FC = () => {
   const swipeHandled = useRef(false);
   const SWIPE_THRESHOLD = 50; // pixels
 
-  useEffect(() => {
-    const storedData = localStorage.getItem('comerzaContactCounter');
-    const today = new Date().toISOString().split('T')[0];
-    
-    if (storedData) {
-      try {
-        const { date, count } = JSON.parse(storedData);
-        if (date === today) {
-          setContactsToday(count);
-        } else {
-          localStorage.setItem('comerzaContactCounter', JSON.stringify({ date: today, count: 0 }));
-          setContactsToday(0);
-        }
-      } catch {
-         localStorage.setItem('comerzaContactCounter', JSON.stringify({ date: today, count: 0 }));
-      }
-    } else {
-      localStorage.setItem('comerzaContactCounter', JSON.stringify({ date: today, count: 0 }));
-    }
-  }, []);
-  
   const trackContact = useCallback((buttonType: ContactButtonType, targetLine: TargetLine) => {
-    // 1. Update public counter (UI feedback is instant)
-    const newCount = contactsToday + 1;
-    setContactsToday(newCount);
-    const today = new Date().toISOString().split('T')[0];
-    localStorage.setItem('comerzaContactCounter', JSON.stringify({ date: today, count: newCount }));
-
-    // 2. Send data to serverless function for persistent logging.
+    // Send data to serverless function for persistent internal logging.
     // `isHumanHours`, `isLunchBreak` y `targetLine` viajan solo como contexto:
     // el servidor los recalcula y es lo que queda guardado. Ver
     // `lib/routing.ts`, que es la regla compartida por los dos lados.
@@ -127,7 +99,7 @@ const App: React.FC = () => {
       console.error('Failed to track contact:', error);
     });
 
-  }, [contactsToday, isHumanHours, isLunchBreak]);
+  }, [isHumanHours, isLunchBreak]);
 
   // La línea se deriva acá, con la misma función que usa el servidor. Antes cada
   // botón traía su `targetLine` escrito a mano y el edge le creía al cliente.
@@ -225,11 +197,8 @@ const App: React.FC = () => {
         </div>
       </main>
       
-      <footer className="w-full max-w-2xl mx-auto text-center py-4 mt-8 flex flex-col items-center gap-3">
-        <p className="text-lg sm:text-xl font-medium bg-white/10 rounded-full px-4 py-2 inline-block">
-          Contactos atendidos hoy: {contactsToday}
-        </p>
-        {newYearAvailable && (
+      {newYearAvailable && (
+        <footer className="w-full max-w-2xl mx-auto text-center py-4 mt-8 flex flex-col items-center">
           <button
             type="button"
             onClick={() => setShowNewYearGreeting(true)}
@@ -237,8 +206,8 @@ const App: React.FC = () => {
           >
             ✨ Ver saludo 2027
           </button>
-        )}
-      </footer>
+        </footer>
+      )}
     </div>
   );
 };
